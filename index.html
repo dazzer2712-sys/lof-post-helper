@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LOF Post Helper</title>
+<meta name="theme-color" content="#221c14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LOF Posts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--dark:#221c14;--cream:#f1e3c9;--rust:#b7431c;--must:#e1a32f;--teal:#1d6d62;--paper:#fff8ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--dark)}
+body{margin:0;background:var(--cream);color:var(--dark);font:17px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+header{background:var(--dark);margin:0 -14px 16px;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;display:flex;align-items:center;gap:12px;position:relative}
+header:after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:repeating-conic-gradient(var(--dark) 0 25%,var(--cream) 0 50%) 0 0/20px 20px}
+header img{width:54px;height:54px;border-radius:14px;border:3px solid var(--must)}
+header h1{margin:0;font:900 24px/1.05 "Rockwell","American Typewriter",Georgia,serif;color:var(--must);letter-spacing:.5px;text-transform:uppercase}
+header p{margin:2px 0 0;color:var(--cream);font-size:14px}
+.card{background:var(--paper);border:3px solid var(--dark);border-radius:20px;box-shadow:5px 5px 0 var(--dark);padding:14px;margin:22px 0}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:900 20px/1.1 "Rockwell","American Typewriter",Georgia,serif}
+.step b{background:var(--rust);color:#fff;border:3px solid var(--dark);border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.step small{font:500 14px ui-rounded,system-ui,sans-serif;color:#6a5d4a;margin-left:auto}
+button,.btn{font:inherit;font-weight:800;border:3px solid var(--dark);border-radius:16px;background:var(--cream);color:var(--dark);padding:12px 14px;min-height:56px;box-shadow:3px 3px 0 var(--dark);cursor:pointer;touch-action:manipulation}
+button:active,.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--dark)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.photo-btns button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px}
+.photo-btns .cam{background:var(--rust);color:#fff}
+#preview{display:none;width:100%;max-height:300px;object-fit:cover;border:3px solid var(--dark);border-radius:14px;margin-top:12px}
+#photoMsg{margin:8px 2px 0;font-size:14px;color:#6a5d4a}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.types button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;font-size:16px;line-height:1.15;text-align:center;padding:10px 8px}
+.types button .e{font-size:28px;line-height:1}
+.types button[aria-pressed=true]{background:var(--must);transform:translate(3px,3px);box-shadow:0 0 0 var(--dark)}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:14px;border:3px solid var(--dark);border-radius:14px;background:#fff;color:var(--dark);min-height:56px}
+.hint{font-size:14px;color:#6a5d4a;margin:6px 2px 0}
+#result{display:none}
+.time{background:var(--teal);color:#fff;border:3px solid var(--dark);border-radius:16px;padding:12px 14px}
+.time .big{font:900 24px/1.1 "Rockwell","American Typewriter",Georgia,serif;color:var(--must)}
+.time .why{font-size:14px;margin-top:4px;opacity:.95}
+.slots{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.slots button{min-height:44px;padding:6px 12px;font-size:15px;box-shadow:2px 2px 0 var(--dark)}
+.slots button[aria-pressed=true]{background:var(--must)}
+.tabs{display:flex;gap:8px;margin:14px 0 8px}
+.tabs button{flex:1;min-height:46px;padding:6px;box-shadow:2px 2px 0 var(--dark)}
+.tabs button[aria-pressed=true]{background:var(--dark);color:var(--must)}
+textarea{width:100%;min-height:290px;font:inherit;font-size:16px;line-height:1.45;padding:12px;border:3px solid var(--dark);border-radius:14px;background:#fff;color:var(--dark);resize:vertical}
+.count{display:flex;justify-content:space-between;font-size:13px;color:#6a5d4a;margin:4px 2px 10px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tags span{background:var(--must);border:2px solid var(--dark);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
+.actions{display:grid;gap:12px}
+.actions button{font-size:19px;min-height:62px}
+#copy{background:var(--rust);color:#fff}
+#shuffle{background:var(--must)}
+#share{background:var(--teal);color:#fff}
+.warn{display:none;background:#ffd9cf;border:3px solid var(--rust);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:700;font-size:15px}
+#msg{min-height:22px;margin-top:10px;font-weight:700;color:var(--teal);font-size:15px}
+.small{font-size:13px;color:#6a5d4a;text-align:center;margin:18px 6px 0}
+#testbar{display:none;background:var(--rust);color:#fff;text-align:center;font-weight:800;font-size:13px;padding:4px;margin:0 -14px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="icon-192.png" alt="">
+  <div><h1>LOF Post Helper</h1><p>Photo in, post ready. You press post.</p></div>
+</header>
+<div id="testbar"></div>
+
+<section class="card">
+  <h2 class="step"><b>1</b>Photo <small>stays on your phone</small></h2>
+  <div class="row photo-btns">
+    <button class="cam" id="takeBtn" type="button">📷 Take photo</button>
+    <button id="pickBtn" type="button">🖼️ Pick photo</button>
+  </div>
+  <input class="visually-hidden" type="file" id="camInput" accept="image/*" capture="environment">
+  <input class="visually-hidden" type="file" id="libInput" accept="image/*">
+  <img id="preview" alt="Your photo">
+  <p id="photoMsg">No photo yet. You can still make a caption without one.</p>
+</section>
+
+<section class="card">
+  <h2 class="step"><b>2</b>What's the post about?</h2>
+  <div class="types" id="types"></div>
+</section>
+
+<section class="card">
+  <h2 class="step"><b>3</b>Add a note <small>optional</small></h2>
+  <input type="text" id="note" placeholder="e.g. new chilli special" maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+  <p class="hint">Short and sweet. It goes into the caption as its own line.</p>
+</section>
+
+<section class="card" id="result">
+  <h2 class="step"><b>4</b>Your post</h2>
+  <div class="time" id="time"></div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-v="fb" aria-pressed="true">Facebook</button>
+    <button type="button" data-v="ig" aria-pressed="false">Instagram</button>
+  </div>
+  <div class="warn" id="warn"></div>
+  <label class="visually-hidden" for="caption">Caption</label>
+  <textarea id="caption" spellcheck="true"></textarea>
+  <div class="count"><span id="count"></span><span>Tap the text to edit it</span></div>
+  <div class="tags" id="tags"></div>
+  <div class="actions">
+    <button id="copy" type="button">Copy caption</button>
+    <button id="shuffle" type="button">🔀 Shuffle: another caption</button>
+    <button id="share" type="button">Share photo + caption</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <p class="hint">Share opens your phone's share sheet. Pick Facebook, Instagram or Meta Business Suite and post it yourself. The caption is also copied, so paste it if the app doesn't pick it up.</p>
+</section>
+
+<p class="small">This app never posts anything by itself. Nothing is uploaded: your photo stays on your phone.</p>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   CONFIG: edit dates, prices and wording here.
+   Dates are YYYY-MM-DD, UK time.
+   ============================================================ */
+const CONFIG = {
+  cafe: {
+    name: "Low On Fuel Cafe",
+    address: "Matlock Road, Brackenfield DE55 6DD",
+    hoursSentence: "9am to 6pm, kitchen till 3pm",       // used in "Open today, ..."
+    hoursLine: "Open Tue to Sun 9am to 6pm, kitchen till 3pm. Closed Mondays.",
+    closedWeekdays: [1]                                  // 0 Sun, 1 Mon ... 6 Sat
+  },
+  christmas: {
+    lastOpenDay: "2026-12-20",   // last day open before Christmas
+    closedFrom: "2026-12-21",    // first closed day
+    reopenDay: "2027-01-05",     // first day back (closed until the day before)
+    mentionDaysBefore: 14        // mention "last days before Christmas" this many days ahead
+  },
+  club: {
+    url: "lowonfuel.com/members-club",
+    joinBeforeDate: "2027-01-01",   // after this date the "join before" offer is dropped
+    earlyPrice: "£5.99",            // first year price if you join before the date above
+    standardPrice: "£8.99",         // normal price
+    nothingPaidBefore: "2027-01-01",// set to null to drop the "nothing is paid before" line
+    perks: "Every month, pick a coffee and a slice of cake on the house, or a beer and a packet of crisps. Your breakfast is free on your birthday."
+  },
+  hashtags: "#LowOnFuelCafe #PeakDistrict",              // only these two, always
+  slots: {                                               // best posting times (UK time)
+    weekday: { am: "08:30", pm: "19:00" },               // Mon to Fri
+    weekend: { am: "08:00", pm: "18:30" }                // Sat, Sun
+  },
+  // which slot gets the star for each type (from the page's own numbers: evenings did well, open-today posts suit mornings)
+  prefer: { food: "am", bikes: "pm", inside: "pm", outside: "am", xmas: "am", club: "pm", staff: "pm", cakes: "am" }
+};
+
+/* ---------- date helpers (all dates are YYYY-MM-DD strings) ---------- */
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const pad = n => String(n).padStart(2, "0");
+const parseD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const fmtD = dt => dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate());
+const addDays = (s, n) => { const dt = parseD(s); dt.setUTCDate(dt.getUTCDate()+n); return fmtD(dt); };
+const dow = s => parseD(s).getUTCDay();
+const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const longD = s => { const d = parseD(s); return DAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; };
+const shortD = s => { const d = parseD(s); return DAYS[d.getUTCDay()].slice(0,3) + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0,3); };
+const plainD = s => { const d = parseD(s); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; };
+const plainDY = s => plainD(s) + " " + parseD(s).getUTCFullYear();
+const mmdd = s => s.slice(5);
+const toMin = t => { const [h,m] = t.split(":").map(Number); return h*60+m; };
+
+function londonNow() {
+  const q = new URLSearchParams(location.search).get("now");     // testing only: ?now=2026-12-23T10:00
+  if (q && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(q)) return { date: q.slice(0,10), time: q.slice(11,16), fake: true };
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: p.year + "-" + p.month + "-" + p.day, time: p.hour + ":" + p.minute, fake: false };
+}
+
+/* ---------- opening logic ---------- */
+const X = CONFIG.christmas;
+const closedUntil = () => addDays(X.reopenDay, -1);
+const isXmasClosed = s => s >= X.closedFrom && s < X.reopenDay;
+const isOpen = s => !isXmasClosed(s) && !CONFIG.cafe.closedWeekdays.includes(dow(s));
+function nextOpenAfter(s) { let d = addDays(s, 1), i = 0; while (!isOpen(d) && i++ < 400) d = addDays(d, 1); return d; }
+const lastSoon = D => D <= X.lastOpenDay && diffDays(D, X.lastOpenDay) <= X.mentionDaysBefore;
+
+/* Is the cafe shut at the moment this post goes out? */
+function closedAtPost(D, period) { return isXmasClosed(D) || (D === X.lastOpenDay && period === "pm"); }
+
+function greeting(D) {
+  const k = mmdd(D);
+  if (k >= "12-24" && k <= "12-26") return "Merry Christmas.";
+  if (k === "12-31" || k === "01-01") return "Happy New Year.";
+  return "";
+}
+
+/* The line that says when we're open, written for the day and time the post goes out */
+function statusLine(D, period) {
+  const H = CONFIG.cafe.hoursSentence, g = greeting(D);
+  const pre = g ? g + " " : "";
+  if (closedAtPost(D, period)) {
+    if (addDays(D, 1) === X.reopenDay) return pre + "We're closed right now, back tomorrow (" + longD(X.reopenDay) + "), " + H + ".";
+    return pre + "We're closed right now. See you " + shortD(X.reopenDay) + ", " + H + ".";
+  }
+  const target = (isOpen(D) && period === "am") ? D : nextOpenAfter(D);
+  let s;
+  if (target === D) {
+    s = D === X.lastOpenDay ? "Last day before Christmas: open today, " + H + ". Then we're closed until " + longD(X.reopenDay) + "." : "Open today, " + H + ".";
+  } else if (target === addDays(D, 1)) {
+    s = "Open tomorrow (" + DAYS[dow(target)] + "), " + H + ".";
+    if (target === X.lastOpenDay) s += " It's our last day before Christmas, then we're closed until " + longD(X.reopenDay) + ".";
+  } else {
+    const t1 = addDays(D, 1);
+    s = "We're closed tomorrow (" + DAYS[dow(t1)] + ") and back on " + longD(target) + ", " + H + ".";
+    if (target === X.lastOpenDay) s += " It's our last day before Christmas.";
+  }
+  if (target !== X.lastOpenDay && D !== X.lastOpenDay && lastSoon(D))
+    s += " Our last day before Christmas is " + longD(X.lastOpenDay) + ", then we're closed until " + longD(X.reopenDay) + ".";
+  return pre + s;
+}
+
+/* ---------- LOF Club wording ---------- */
+function clubInfo(D) {
+  const c = CONFIG.club, on = D < c.joinBeforeDate, n = diffDays(D, c.joinBeforeDate);
+  let offer;
+  if (on) {
+    offer = "Join before " + plainDY(c.joinBeforeDate) + " and it's " + c.earlyPrice + " a month for your first year, then " + c.standardPrice + " a month.";
+    if (n <= 1) offer += " Last chance to join at the lower price.";
+    else if (n <= 14) offer += " Only " + n + " days left to join at the lower price.";
+    if (c.nothingPaidBefore && D < c.nothingPaidBefore) offer += " Nothing is paid before " + plainD(c.nothingPaidBefore) + ".";
+  } else offer = "LOF Club is " + c.standardPrice + " a month.";
+  return { on, offer, perks: c.perks, link: "Join at " + c.url };
+}
+
+/* ============================================================
+   TEMPLATES. Each is [hook, body, question, options].
+   Written to read right at any time; the dates live in the status line.
+   Tokens for the Christmas sets: {lastDay} {reopen} {reopenShort} {closedFrom} {closedUntil}
+   options: {md:[from,to]} only on those dates (MM-DD); {offer:true} only while the club offer is on.
+   ============================================================ */
+const TYPES = [
+  { key: "food",    emoji: "🍳", label: "Food / breakfast" },
+  { key: "bikes",   emoji: "🏍️", label: "Bikes & bikers" },
+  { key: "inside",  emoji: "🛋️", label: "Cafe inside / cosy" },
+  { key: "outside", emoji: "🌄", label: "Outside / views / Peak District" },
+  { key: "xmas",    emoji: "🎄", label: "Christmas / closure" },
+  { key: "club",    emoji: "🎟️", label: "LOF Club" },
+  { key: "staff",   emoji: "😄", label: "Staff / fun" },
+  { key: "cakes",   emoji: "🍰", label: "Cakes & drinks" }
+];
+
+const T = {
+food: [
+ ["Breakfast sorted 🍳", "A proper cafe breakfast to set you up for the day. Fuel up before the ride, the walk or the school run.", "Red sauce or brown? 👇"],
+ ["Is it ever too early to think about lunch? 🍔", "Hot food straight from our kitchen, and just the job after a morning out.", "Burger, butty or breakfast? 👇"],
+ ["Hot food, big plates, no fuss 🍽️", "The kind of cafe food that makes a wet Wednesday feel better. Come hungry, you'll be looked after.", "What's your go-to order? 👇"],
+ ["Tell us this doesn't look cracking 😋", "Cooked in our kitchen and served with a smile and a bit of banter. Perfect after a ride or before a long walk.", "Would you tuck in or save it for later? 👇"],
+ ["Fuel up properly ⛽", "A good feed for bikers, walkers, families and anyone who fancies something hot. Little ones are welcome too.", "What would you order? 👇"],
+ ["Comfort food weather ☔", "Rain on the window, something hot on the plate and nowhere you need to be.", "What's your comfort food? 👇"],
+ ["Brew and a bite, the proper way 🍳", "Nothing fancy, just good hot food, made here and served warm. It's what we do best.", "Breakfast, lunch or both? 👇"]
+],
+bikes: [
+ ["Whose is this beauty? 🏍️", "Another cracking bike parked up outside. We love seeing what rolls in, whatever it's got and whoever's riding it.", "Tell us what you ride 👇"],
+ ["Parked up and looking good", "Bikers are always welcome at Low On Fuel. Pull in, park up, take your lid off and stay for a brew.", "Where did you ride in from? 👇"],
+ ["Proper metal on the car park 🏍️", "Every kind of bike turns up here, from classics to custom builds to the family tourer. Proud to be a biker stop in the Peak District.", "What's the best bike you've ever owned? 👇"],
+ ["Caption this 👇", "Our car park is never short of a good bike or a good story.", "Go on, give us your best one."],
+ ["Now that's a ride 🏍️", "The Peak District roads were made for this: a good bike, a good route and a cafe at the end of it.", "What's your favourite road round here? 👇"],
+ ["Bikers, we see you", "Whether it's a quick brew on a Sunday run or the first stop on a long one, you're always welcome. Kids and dogs too.", "Who's riding in next? 👇"],
+ ["Show us your ride 🏍️", "We love a photo of your bike outside the cafe. Send us a picture when you call in and we might share it.", "What are you riding? 👇"]
+],
+inside: [
+ ["Come and have a nosey 👀", "Bikes on the walls, a cabinet full of cake and a snug with the stove. Pull up a chair, there's always room.", "Where would you sit? 👇"],
+ ["Warm, cosy and no rush ☕", "The kind of place where one brew turns into two, and nobody minds.", "Tea or coffee? 👇"],
+ ["The snug has a stove, and we love it 🔥", "Cosy corner, a big mug and a slice of cake. Bring the family, bring the mates.", "Who's your snug buddy? 👇"],
+ ["Every corner has a story", "Old signs, guitars made from motorbike chain and bikes hanging on the walls. Have a proper nosey round while you wait for your food.", "Spot anything you like? 👇"],
+ ["Rainy day? You know where to be 🌧️", "Hot drinks, hot food and a warm welcome, all under one roof.", "What are you having? 👇"],
+ ["A table with your name on it", "Families, riders, walkers and regulars. Everybody's welcome, so grab a seat and get comfy.", "Who are you bringing? 👇"],
+ ["Home from home 🏠", "Come in out of the cold, warm your hands round a mug and stay as long as you like.", "What's your favourite spot in the cafe? 👇"]
+],
+outside: [
+ ["Not a bad view, is it? 🌅", "Brackenfield sits in some of the best country in the Peak District, and a brew tastes better with a view like that.", "Where's your favourite view round here? 👇"],
+ ["This is why we love it here", "Rolling hills, quiet lanes and a cafe at the end of the road. Some of the best rides and walks in Derbyshire start nearby.", "Where are you heading next? 👇"],
+ ["Peak District at its best 🏔️", "Fresh air, open roads and good company, then a brew and a bite to finish.", "Walk, ride or drive? 👇"],
+ ["Terrace or snug? 🌤️", "Grab a seat on the terrace if the weather's kind, or head inside if it isn't. Either way you're in the right place.", "Which would you pick? 👇"],
+ ["Out in the country and worth the trip 🌄", "We're on Matlock Road in Brackenfield, a lovely stop for riders, walkers, cyclists and families exploring the Peak District.", "What's your favourite local route? 👇"],
+ ["Big skies, quiet lanes 🌤️", "A morning ride, an afternoon walk or just a drive to blow the cobwebs away. We're at the end of it with a brew.", "Who's got a favourite spot near us? 👇"],
+ ["Lovely out there 🍃", "Boots on, helmet on or just windows down. However you get here, the Peak District makes it worth it.", "How are you getting here? 👇"]
+],
+cakes: [
+ ["Cake cabinet update 🍰", "Bakes change daily, so you never know what's in there until you call in. That's half the fun.", "Which one's yours? 👇"],
+ ["Brew o'clock ☕", "Tea, coffee, hot chocolate and a slice of something sweet. There's no better way to spend half an hour.", "Tea or coffee? 👇"],
+ ["Hot chocolate weather 🍫", "A big mug with cream on top, and a bit of cake on the side if you're feeling brave.", "Cream or no cream? 👇"],
+ ["Dunk it or eat it first? 🍪", "The big question over every brew and biscuit. We've seen both, and we're not judging.", "Go on, which camp are you in?"],
+ ["A slice of something nice 🍰", "Scones, muffins, cake: whatever has come out of the kitchen is in the cabinet. Pair it with a hot drink and call it a day.", "What's your favourite bake? 👇"],
+ ["Treat yourself, you've earned it", "A hot drink and a slice of cake. Sometimes that's all it takes.", "What's your treat? 👇"],
+ ["Coffee first, questions later ☕", "Hot, fresh and just the job after a ride, a walk or a long morning.", "Coffee or tea? 👇"]
+],
+staff: [
+ ["Meet the team 👋", "The friendly faces behind your brew, your breakfast and the banter. Come and say hello.", "Caption this 👇"],
+ ["Caught in the act 😄", "Hard at work, mostly. Behind the counter is where it all happens.", "Caption this 👇"],
+ ["Not staged, honest 📸", "A bit of fun from behind the scenes at Low On Fuel. We take the food seriously, ourselves not so much.", "What's the funniest thing you've seen in a cafe? 👇"],
+ ["Team Low On Fuel ❤️", "Friendly faces, hot food and a warm welcome every time you call in. Thank you for making this place what it is.", "Who's your favourite regular? 👇"],
+ ["Behind the counter 🍳", "Spoiler: lots of tea, a fair bit of laughing and a lot of washing up.", "What would you do if you ran a cafe? 👇"],
+ ["Smiles all round", "It's the people who make a cafe, and that goes for the ones on both sides of the counter.", "Say hello next time you're in 👇"],
+ ["A little bit of fun 😄", "Because every busy day needs a laugh in the middle of it.", "What's your best cafe memory? 👇"]
+],
+club: [
+ ["Every month, take your pick ☕", "Our regulars asked for a proper thank you, so we made one. It's a little treat every month, and it gets even better on your birthday.", "Coffee and cake, or beer and crisps? 👇"],
+ ["Breakfast on us on your birthday 🎂", "That's one of the perks of being in the LOF Club, on top of a monthly treat.", "When's your birthday? 👇"],
+ ["For the people who treat this place like a second garage", "The LOF Club is for regulars, riders and families who love a brew with us.", "Know someone who'd love this? Tag them 👇"],
+ ["Join from the sofa 🛋️", "You can join the LOF Club online, so there's no need to wait until you're in the cafe.", "Who's joining you? 👇"],
+ ["A little something for our regulars 🎟️", "Our way of saying thanks to the people who keep coming back.", "What would you pick this month? 👇"],
+ ["Got a mate who's here every week?", "Tell them about the LOF Club, or better still, sign up together.", "Tag your cafe buddy 👇"],
+ ["Last call for the lower price ⏳", "If you've been thinking about joining the LOF Club, now's the time.", "Are you in? 👇", { offer: true }],
+ ["A gift idea for the biker in your life 🎁", "A membership that pays back in brews, cake and a free birthday breakfast.", "Who would you sign up? 👇", { offer: true }]
+],
+xmas_pre: [
+ ["Christmas opening hours 🎄", "We're open as normal until our last day before Christmas on {lastDay}. We're closed from {closedFrom} to {closedUntil} and back on {reopen} from 9am.", "Which day are you calling in? 👇"],
+ ["Counting down to Christmas 🎄", "Our last day is {lastDay}, then we're closed until {reopen}. Plenty of time for a Christmas breakfast, a brew and a slice of cake.", "Who's coming in before we close? 👇"],
+ ["Put it in the diary 📅", "Last open day: {lastDay}. Closed {closedFrom} to {closedUntil}. Back {reopen}.", "Tag the person you're bringing 👇"],
+ ["Out Christmas shopping? Call in first 🛍️", "We're open Tuesday to Sunday until {lastDay}. Fuel up with us, then tackle the shops.", "Where are you off to? 👇"],
+ ["Not long until we shut for Christmas", "Open until {lastDay}, then closed until {reopen}. Come and see us before the door closes for the holidays.", "Who's popping in this week? 👇"],
+ ["Last chance for a Christmas brew ☕", "Our last day before Christmas is {lastDay}. After that we're closed until {reopen}, so call in while you can.", "Hot chocolate or a proper brew? 👇"]
+],
+xmas_last: [
+ ["Last day before Christmas, and the kettle's on ☕", "We're open 9am to 6pm today, kitchen till 3pm. After today we're closed until {reopen}.", "Who's calling in? 👇"],
+ ["Today's the day 🎄", "It's our last day before Christmas. Come for one last proper breakfast or a brew in the snug, then we're closed until {reopen}.", "What's your last order going to be? 👇"],
+ ["One last brew before Christmas ☕", "Doors open at 9 and we're here until 6, kitchen till 3pm. Then it's a break until {reopen}.", "Tea, coffee or hot chocolate? 👇"],
+ ["Last chance to see us in 2026 🎄", "Open today, then closed until {reopen}. Breakfast, cake and a warm seat, we'll save you one.", "Who's coming? 👇"],
+ ["Open today, then we're off for Christmas", "A last chance for a bacon butty, a brew or a slice of cake from the cabinet before we close until {reopen}.", "What's it going to be? 👇"],
+ ["Final day before the break 🎅", "Pop in and see us today, 9am to 6pm, kitchen till 3pm. We're back on {reopen}.", "Who's in? 👇"]
+],
+xmas_closed: [
+ ["That's us until {reopenShort} 🎄", "We're closed now and back on {reopen} at 9am. Thank you to everyone who's called in this year, on two wheels, four, or with a dog under the table.", "Safe riding, safe travels."],
+ ["Merry Christmas from all of us at Low On Fuel 🎄", "We're closed until {reopen}. Thank you for every brew, breakfast and bit of cake this year.", "Have a good one, wherever you're riding, driving or putting your feet up.", { md: ["12-21", "12-27"] }],
+ ["We're shut, but we haven't forgotten you ☕", "Closed until {reopen}, then it's Tuesday to Sunday, 9am to 6pm as usual. The kettle's off for now.", "What are you looking forward to? 👇"],
+ ["Closed for the holidays 🎅", "See you on {reopen}, 9am to 6pm with the kitchen till 3pm. Until then, enjoy the time with family and friends.", "How are you spending the break? 👇"],
+ ["Putting our feet up 🛋️", "We're closed until {reopen}. Rest well, eat too much and we'll see you for a brew when we're back.", "What are you most looking forward to? 👇"],
+ ["See you on {reopenShort}", "Closed now until {reopen}. When we're back the kitchen will be on, the cake cabinet full and the kettle hot.", "Who's first through the door? 👇"],
+ ["Happy New Year from Low On Fuel 🥂", "Thank you for a brilliant year. We're closed until {reopen}, then it's Tuesday to Sunday as normal.", "What's your resolution? Ours is more cake. 👇", { md: ["12-30", "01-03"] }]
+],
+xmas_back: [
+ ["We're back, and the kettle's on ☕", "Open Tuesday to Sunday, 9am to 6pm, kitchen till 3pm. Come in, get warm and tell us about your Christmas.", "How was yours? 👇"],
+ ["Doors are open again 🎉", "Thanks for your patience over the break. Breakfast, brews and cake are back on the menu.", "Who's first in? 👇"],
+ ["Happy New Year, we're open 🥂", "Tuesday to Sunday, 9am to 6pm, kitchen till 3pm. A fresh start needs a proper breakfast.", "What's your first brew of the year? 👇"],
+ ["Back in business 🏍️", "The bikes are back in the car park and the cake cabinet is full again. Come and say hello.", "Who's riding in this week? 👇"],
+ ["New year, same warm welcome", "We're open as normal. Pull up a chair, there's always room.", "What did Santa bring you? 👇"],
+ ["Missed us? 😄", "We missed you. Kettle's hot, kitchen's on, and the snug is waiting.", "Who's calling in first? 👇"]
+],
+xmas_open: [
+ ["Our opening hours, in case you need them ⏰", "Tuesday to Sunday, 9am to 6pm, kitchen till 3pm. Closed Mondays.", "Which day are you calling in? 👇"],
+ ["Plan your visit 🗺️", "We're on Matlock Road in Brackenfield. Open Tuesday to Sunday, with the kitchen on till 3pm.", "Who's coming with you? 👇"],
+ ["We're open Tuesday to Sunday ☕", "9am to 6pm, kitchen till 3pm. Closed Mondays, so we can recharge.", "What's your favourite day to call in? 👇"],
+ ["Come and see us 🏍️", "Bikers, walkers, families and dogs are all welcome. Hot food, hot drinks and cake.", "What are you having? 👇"],
+ ["Kitchen's on till 3pm", "That's breakfast and lunch sorted. Doors open at 9 and we're here until 6.", "Breakfast or lunch? 👇"],
+ ["Nice and easy to find 📍", "Matlock Road, Brackenfield. Look for the bikes outside.", "Where are you coming from? 👇"]
+]
+};
+
+/* ---------- caption building ---------- */
+function xmasSet(D, period) {
+  if (D === X.lastOpenDay) return period === "am" ? "xmas_last" : "xmas_closed";
+  if (isXmasClosed(D)) return "xmas_closed";
+  if (D < X.lastOpenDay) return lastSoon(D) ? "xmas_pre" : "xmas_open";
+  return diffDays(X.reopenDay, D) <= 10 ? "xmas_back" : "xmas_open";
+}
+function templatesFor(type, D, period) {
+  const set = type === "xmas" ? T[xmasSet(D, period)] : T[type];
+  const k = mmdd(D), club = clubInfo(D);
+  return set.filter(t => {
+    const o = t[3] || {};
+    if (o.md) { const [a, b] = o.md; const inR = a <= b ? (k >= a && k <= b) : (k >= a || k <= b); if (!inR) return false; }
+    if (o.offer && !club.on) return false;
+    return true;
+  });
+}
+function fillTokens(s) {
+  return s.replace(/\{lastDay\}/g, longD(X.lastOpenDay)).replace(/\{reopenShort\}/g, shortD(X.reopenDay)).replace(/\{reopen\}/g, longD(X.reopenDay))
+    .replace(/\{closedFrom\}/g, longD(X.closedFrom)).replace(/\{closedUntil\}/g, longD(closedUntil()));
+}
+function cleanNote(n) {
+  n = (n || "").replace(/#/g, "").replace(/\s+/g, " ").trim();
+  if (!n) return "";
+  n = n.charAt(0).toUpperCase() + n.slice(1);
+  if (!/[.!?]$/.test(n)) n += ".";
+  return n;
+}
+const firstPara = s => s.split("\n\n")[0];
+
+function buildCaption(type, tmpl, slot, note, version) {
+  const D = slot.date, period = slot.period;
+  const [h0, b0, q0] = tmpl;
+  const h = fillTokens(h0), b = fillTokens(b0), q = fillTokens(q0);
+  const closed = closedAtPost(D, period);
+  const n = cleanNote(note);
+  const parts = [h, b];
+  if (n) parts.push(n);
+  if (type === "club") {
+    const c = clubInfo(D);
+    parts.push(version === "fb" ? c.perks + " " + c.offer : c.offer);
+    parts.push(c.link);
+  }
+  if (type !== "xmas") parts.push(statusLine(D, period));
+  parts.push(q);
+  const foot = ["📍 " + CONFIG.cafe.name + ", " + CONFIG.cafe.address];
+  if (version === "ig") foot[0] = "📍 " + CONFIG.cafe.address;
+  if (version === "fb" && !closed) foot.push(CONFIG.cafe.hoursLine);
+  let body;
+  if (version === "ig") {
+    // Instagram-length: hook, a short body, the offer/status, question and the address
+    const short = [h, b.split(/(?<=[.!?])\s+/)[0]];
+    if (n) short.push(n);
+    if (type === "club") { short.push(clubInfo(D).offer); short.push(clubInfo(D).link); }
+    if (type !== "xmas") short.push(statusLine(D, period));
+    short.push(q);
+    body = short.join("\n\n");
+  } else body = parts.join("\n\n");
+  return body + "\n\n" + foot.join("\n") + "\n\n" + CONFIG.hashtags;
+}
+
+/* ---------- best time to post ---------- */
+function upcomingSlots(now) {
+  const out = [], nowMin = toMin(now.time) + 10;
+  for (let k = 0; k < 4; k++) {
+    const d = addDays(now.date, k), wk = [0, 6].includes(dow(d)), t = CONFIG.slots[wk ? "weekend" : "weekday"];
+    for (const per of ["am", "pm"]) {
+      if (k === 0 && toMin(t[per]) <= nowMin) continue;
+      if (per === "am" && !isOpen(d) && !isXmasClosed(d)) continue;   // a normal Monday morning: shut, so skip it
+      out.push({ date: d, period: per, time: t[per] });
+    }
+  }
+  return out;
+}
+function pickSlots(now, type) {
+  const all = upcomingSlots(now), pref = CONFIG.prefer[type] || "pm";
+  const best = all.slice(0, 3).find(s => s.period === pref) || all[0];
+  const alt = all.find(s => s !== best);
+  return [best, alt];
+}
+function dayLabel(d, now) {
+  if (d === now.date) return "Today";
+  if (d === addDays(now.date, 1)) return "Tomorrow";
+  return shortD(d);
+}
+function slotReason(s) {
+  let r = s.period === "pm"
+    ? "Evening is when people scroll at home. Our best Saturday post went out at 7pm (155 reactions against 88 at 8:30am). Small sample, so keep testing."
+    : "Morning catches people planning where to go today.";
+  if (!isOpen(s.date) && !isXmasClosed(s.date)) r = "We're closed Mondays, so post Monday evening for Tuesday. " + r;
+  if (isXmasClosed(s.date) || (s.date === X.lastOpenDay && s.period === "pm")) r = "We're closed then, so the caption says so and when we're back. " + r;
+  return r;
+}
+
+/* ============================================================
+   APP
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const state = { type: null, file: null, version: "fb", slotIdx: 0, slots: [], seen: {}, cur: {}, now: null };
+
+function init() {
+  state.now = londonNow();
+  if (state.now.fake) { const tb = $("testbar"); tb.style.display = "block"; tb.textContent = "TEST DATE: " + state.now.date + " " + state.now.time; }
+  const wrap = $("types");
+  TYPES.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.key = t.key; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<span class="e">' + t.emoji + '</span><span>' + t.label + '</span>';
+    b.addEventListener("click", () => chooseType(t.key));
+    wrap.appendChild(b);
+  });
+  $("takeBtn").addEventListener("click", () => $("camInput").click());
+  $("pickBtn").addEventListener("click", () => $("libInput").click());
+  $("camInput").addEventListener("change", e => setFile(e.target.files[0]));
+  $("libInput").addEventListener("change", e => setFile(e.target.files[0]));
+  $("note").addEventListener("input", () => { if (state.type) render(); });
+  $("tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.version = b.dataset.v; render(); }));
+  $("copy").addEventListener("click", copyCaption);
+  $("shuffle").addEventListener("click", () => { pickNext(true); render(); });
+  $("share").addEventListener("click", doShare);
+  $("caption").addEventListener("input", () => { updateCount(); checkWarn(); });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+function setFile(f) {
+  if (!f) return;
+  state.file = f;
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.url = URL.createObjectURL(f);
+  const p = $("preview"); p.src = state.url; p.style.display = "block";
+  $("photoMsg").textContent = "Photo ready. It stays on your phone.";
+}
+
+function chooseType(key) {
+  state.type = key;
+  document.querySelectorAll("#types button").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === key ? "true" : "false"));
+  state.slots = pickSlots(state.now, key);
+  state.slotIdx = 0;
+  pickNext(false);
+  $("result").style.display = "block";
+  render();
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function currentSlot() { return state.slots[state.slotIdx] || state.slots[0]; }
+
+/* choose which template to show (random first time, then never repeat until all have been seen) */
+function pickNext(isShuffle) {
+  const key = state.type, slot = currentSlot();
+  const list = templatesFor(key, slot.date, slot.period);
+  const id = key + "|" + (key === "xmas" ? xmasSet(slot.date, slot.period) : "") + "|" + (key === "club" ? clubInfo(slot.date).on : "");
+  let seen = state.seen[id] || (state.seen[id] = []);
+  let pool = list.map((_, i) => i).filter(i => !seen.includes(i));
+  if (!pool.length) { seen.length = 0; pool = list.map((_, i) => i).filter(i => i !== state.cur[id]); }
+  const i = pool[Math.floor(Math.random() * pool.length)];
+  seen.push(i); state.cur[id] = i; state.curId = id; state.curList = list; state.curIdx = i;
+}
+
+function render() {
+  const slot = currentSlot(), key = state.type, now = state.now;
+  // keep the template list in step with the chosen slot's date
+  const list = templatesFor(key, slot.date, slot.period);
+  if (state.curList.length !== list.length || state.curList[state.curIdx] !== list[state.curIdx]) pickNext(false);
+  const tmpl = state.curList[state.curIdx];
+  $("caption").value = buildCaption(key, tmpl, slot, $("note").value, state.version);
+  // time card
+  const best = state.slots[0], alt = state.slots[1];
+  const lab = s => dayLabel(s.date, now) + " " + s.time;
+  let html = '<div class="big">Best time: ' + lab(currentSlot()) + '</div><div class="why">' + slotReason(currentSlot()) + '</div><div class="slots">';
+  state.slots.forEach((s, i) => { html += '<button type="button" data-i="' + i + '" aria-pressed="' + (i === state.slotIdx) + '">' + (i === 0 ? "★ " : "") + lab(s) + '</button>'; });
+  html += "</div>";
+  const monNow = !isOpen(now.date) && !isXmasClosed(now.date);
+  if (monNow || state.slots.some(s => !isOpen(s.date) && !isXmasClosed(s.date))) html += '<div class="why" style="margin-top:8px">We\'re closed on Mondays, so a Monday post goes out in the evening and says we\'re open tomorrow.</div>';
+  $("time").innerHTML = html;
+  $("time").querySelectorAll(".slots button").forEach(b => b.addEventListener("click", () => { state.slotIdx = Number(b.dataset.i); render(); }));
+  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.version ? "true" : "false"));
+  $("tags").innerHTML = CONFIG.hashtags.split(" ").map(t => "<span>" + t + "</span>").join("");
+  $("share").textContent = state.file ? "Share photo + caption" : "Share caption";
+  updateCount(); checkWarn();
+}
+
+function fit() { const t = $("caption"); t.style.height = "auto"; t.style.height = (t.scrollHeight + 6) + "px"; }
+function updateCount() {
+  fit();
+  const n = $("caption").value.length;
+  $("count").textContent = n + " characters" + ($("tabs").querySelector('[aria-pressed="true"]').dataset.v === "ig" ? " (Instagram allows 2,200)" : "");
+}
+function checkWarn() {
+  const t = $("caption").value, w = $("warn"), bad = [];
+  if (/for life|lifetime|as long as you stay a member/i.test(t)) bad.push("Check the club wording: never say \"for life\" or \"as long as you stay a member\".");
+  const tags = t.match(/#\w+/g) || [];
+  if (tags.some(x => !CONFIG.hashtags.split(" ").includes(x))) bad.push("Only use #LowOnFuelCafe and #PeakDistrict.");
+  w.style.display = bad.length ? "block" : "none"; w.textContent = bad.join(" ");
+}
+
+function flash(t) { const m = $("msg"); m.textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { m.textContent = ""; }, 5000); }
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = $("caption"); ta.focus(); ta.select(); ta.setSelectionRange(0, 99999);
+    try { return document.execCommand("copy"); } catch (e2) { return false; }
+  }
+}
+async function copyCaption() {
+  const ok = await copyText($("caption").value);
+  const b = $("copy"); b.textContent = ok ? "Copied ✓" : "Press and hold the text to copy";
+  setTimeout(() => { b.textContent = "Copy caption"; }, 1800);
+}
+async function doShare() {
+  const text = $("caption").value;
+  try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  if (!navigator.share) { flash("Sharing isn't available here. The caption is copied, so paste it where you want it."); return; }
+  const data = { text };
+  if (state.file) {
+    const withFile = { text, files: [state.file] };
+    if (navigator.canShare && navigator.canShare(withFile)) data.files = [state.file];
+    else flash("This phone can't share the photo with text, so the caption only was sent.");
+  }
+  try { await navigator.share(data); flash("Caption copied too, in case the app doesn't pick it up."); }
+  catch (e) { if (e && e.name !== "AbortError") flash("Couldn't open Share. The caption is copied: paste it in manually."); }
+}
+
+init();
+</script>
+</body>
+</html>
